@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080205">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yasaklı Kartlar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Yasaklı Kartlar • Velvet Noir</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070204;
+  --bg-deep:#140309;
+  --panel:#16050c;
+  --panel2:#220813;
+  --bordo:#520e26;
+  --crimson:#b81d4e;
+  --rose:#f25c8a;
+  --velvet:#801336;
+  --muted:#b896a4;
+  --line:#3d1122;
+  --gold:#e5b578;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 50% -8%, rgba(145, 18, 58, 0.42) 0%, transparent 52%),
+    radial-gradient(circle at 85% 35%, rgba(88, 10, 36, 0.25) 0%, transparent 45%),
+    radial-gradient(circle at 15% 75%, rgba(110, 14, 44, 0.22) 0%, transparent 50%),
+    linear-gradient(180deg, #120308 0%, #070204 100%);
+  color:#fdf2f6;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;
+  padding:env(safe-area-inset-top) 16px calc(30px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle at center, transparent 48%, rgba(3,0,2,0.82) 100%);
+  pointer-events:none;
+  z-index:0;
+}
+
+.app{max-width:540px;margin:auto;position:relative;z-index:1}
+
+.ambient-ornament{
+  position:fixed;
+  top:14px;
+  right:18px;
+  font-size:12px;
+  color:rgba(229,181,120,0.32);
+  letter-spacing:6px;
+  pointer-events:none;
+  z-index:0;
+}
+
+.hero{text-align:center;padding:22px 8px 14px;position:relative}
+.eyebrow{letter-spacing:.28em;color:var(--gold);font-size:10px;font-weight:800;opacity:.92}
+.hero h1{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(31px,8.8vw,45px);
+  letter-spacing:.06em;
+  margin:7px 0;
+  color:#ffe0eb;
+  text-shadow:0 0 32px rgba(184,29,78,0.7), 0 0 60px rgba(128,19,54,0.45), 0 2px 10px rgba(0,0,0,0.9);
+}
+.hero p{margin:0;color:var(--muted);font-size:13px}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  border:1px solid #691734;
+  background:rgba(36,7,18,0.75);
+  color:#f7bfd2;
+  border-radius:99px;
+  padding:6px 14px;
+  font-size:10px;
+  letter-spacing:.13em;
+  margin-top:11px;
+  box-shadow:0 0 20px rgba(184,29,78,0.2);
+}
+
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 15px}
+.score,.panel{
+  background:linear-gradient(155deg, rgba(36,9,20,0.92), rgba(14,4,8,0.96));
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:13px 15px;
+  box-shadow:0 10px 28px rgba(0,0,0,0.6);
+  transition:border-color .3s, box-shadow .3s;
+}
+.score.active-turn{
+  border-color:var(--crimson);
+  box-shadow:0 0 24px rgba(184,29,78,0.32), inset 0 0 16px rgba(184,29,78,0.12);
+}
+.score small,.muted{color:var(--muted)}
+.score small{font-size:10px;letter-spacing:.14em;font-weight:700}
+.score strong{display:block;font-size:29px;margin:3px 0;color:#ffd4e3;font-family:Georgia,serif}
+.score span{font-size:11px;color:var(--muted)}
+
+.music-box{
+  margin:12px 0 6px;
+  padding:13px 14px;
+  border:1px solid #52142b;
+  border-radius:17px;
+  background:linear-gradient(150deg, rgba(32,8,18,0.95), rgba(13,3,7,0.98));
+  box-shadow:0 12px 32px rgba(0,0,0,0.65);
+}
+.music{display:flex;align-items:center;gap:10px}
+.music button{
+  border:1px solid #7d1b3d;
+  border-radius:99px;
+  padding:9px 14px;
+  background:linear-gradient(135deg,#6b1231,#3b081a);
+  color:#ffe6ef;
+  font-weight:700;
+  font-size:12px;
+  white-space:nowrap;
+  box-shadow:0 0 16px rgba(184,29,78,0.28);
+  transition:filter .2s,transform .15s;
+}
+.music button:active{transform:scale(.97)}
+.music label{font-size:11px;color:#d6b2c1;flex:1}
+.music input{width:100%;accent-color:var(--rose);margin-top:6px;cursor:pointer}
+
+.spotify-bar{
+  margin-top:11px;
+  padding-top:10px;
+  border-top:1px dashed rgba(150,28,68,0.45);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.spotify-info{font-size:11.5px;color:#ebd0dc;display:flex;align-items:center;gap:7px;font-weight:600}
+.spotify-dot{width:8px;height:8px;border-radius:50%;background:#1db954;box-shadow:0 0 10px #1db954}
+.spotify-actions{display:flex;gap:6px;align-items:center}
+.sp-btn{
+  background:rgba(29,185,84,0.14);
+  border:1px solid rgba(29,185,84,0.42);
+  color:#9ef0ba;
+  border-radius:99px;
+  padding:5px 10px;
+  font-size:10.5px;
+  font-weight:700;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  transition:all .18s;
+}
+.sp-btn.list-toggle{
+  background:rgba(184,29,78,0.22);
+  border-color:rgba(242,92,138,0.45);
+  color:#ffd6e5;
+}
+.sp-btn.cfg{
+  background:rgba(255,255,255,0.04);
+  border-color:var(--line);
+  color:var(--muted);
+}
+
+.uvu-panel{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid var(--line);
+  animation:fadeSlide .22s ease-out;
+}
+.uvu-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+}
+.uvu-search{
+  flex:1;
+  background:#0c0205;
+  border:1px solid #4d1429;
+  border-radius:10px;
+  padding:7px 10px;
+  color:#fff;
+  font-size:11.5px;
+}
+.uvu-shuffle{
+  background:#520e26;
+  border:1px solid #8a1d44;
+  color:#ffe6ef;
+  border-radius:10px;
+  padding:7px 10px;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.uvu-list{
+  max-height:165px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  padding-right:3px;
+}
+.uvu-list::-webkit-scrollbar{width:4px}
+.uvu-list::-webkit-scrollbar-thumb{background:#59152e;border-radius:99px}
+.uvu-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  background:rgba(20,5,11,0.85);
+  border:1px solid rgba(82,20,43,0.55);
+  border-radius:10px;
+  padding:7px 10px;
+  text-align:left;
+  color:#f9e6ee;
+  transition:all .16s;
+}
+.uvu-item:hover,.uvu-item.playing{
+  border-color:var(--rose);
+  background:rgba(74,14,36,0.55);
+}
+.uvu-track-meta{min-width:0;flex:1}
+.uvu-track-name{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.uvu-track-artist{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.uvu-play-pill{
+  font-size:10px;
+  font-weight:800;
+  color:#1db954;
+  background:rgba(29,185,84,0.12);
+  border:1px solid rgba(29,185,84,0.3);
+  border-radius:99px;
+  padding:3px 8px;
+  flex-shrink:0;
+}
+.spotify-embed-wrap{
+  margin-top:9px;
+  border-radius:12px;
+  overflow:hidden;
+  border:1px solid #52142b;
+  background:#090204;
+}
+.spotify-drawer{
+  margin-top:9px;
+  padding-top:9px;
+  border-top:1px solid var(--line);
+}
+.spotify-input-row{display:flex;gap:6px}
+.spotify-input-row input{
+  flex:1;
+  background:#0c0205;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:7px 10px;
+  color:#fff;
+  font-size:11px;
+}
+.spotify-input-row button{
+  background:#520e26;
+  border:1px solid #8a1d44;
+  color:#fff;
+  border-radius:10px;
+  padding:7px 11px;
+  font-size:11px;
+  font-weight:700;
+}
+.spotify-note{font-size:10px;color:#9e7a89;margin:6px 0 0;line-height:1.4}
+
+h2{
+  font-size:12px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#e3becd;
+  margin:18px 0 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.players{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  background:#12040a;
+  border:1px solid var(--line);
+  padding:4px;
+  border-radius:14px;
+}
+.players button{
+  background:transparent;
+  color:var(--muted);
+  border:0;
+  padding:11px;
+  border-radius:10px;
+  font-weight:700;
+  font-size:13px;
+  transition:all .2s;
+}
+.players button.active{
+  background:linear-gradient(135deg,#6e1333,#3d081b);
+  color:#fff;
+  box-shadow:0 2px 14px rgba(184,29,78,0.38);
+}
+
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cat{
+  background:linear-gradient(155deg,#1c0610,#0f0308);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:12px 13px;
+  text-align:left;
+  color:#fff;
+  min-height:92px;
+  position:relative;
+  overflow:hidden;
+  transition:transform .18s,border-color .2s,box-shadow .2s;
+}
+.cat:active{transform:scale(.97)}
+.cat.active{
+  border:1.5px solid var(--rose);
+  background:linear-gradient(155deg,#3d0c20,#1a050e);
+  box-shadow:0 0 22px rgba(242,92,138,0.28);
+}
+.cat-top{display:flex;align-items:center;justify-content:space-between}
+.cat .icon-wrap{
+  width:30px;height:30px;border-radius:9px;
+  background:rgba(150,24,66,0.24);
+  border:1px solid rgba(242,92,138,0.24);
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--rose);
+}
+.cat.active .icon-wrap{background:rgba(184,29,78,0.42);color:#ffe4ed;border-color:var(--rose)}
+.cat .celestial{font-size:11px;color:var(--gold);opacity:.7}
+.cat b{display:block;font-size:13px;margin-top:8px;letter-spacing:.01em;color:#fce8f0}
+.cat small{color:var(--muted);font-size:10px;display:block;margin-top:2px}
+
+.cat.derin-cat{
+  grid-column:1 / -1;
+  min-height:76px;
+  background:linear-gradient(135deg,#2e0817 0%,#120309 65%,#260714 100%);
+  border:1px solid #751b3b;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:13px 15px;
+}
+.cat.derin-cat.active{
+  border:1.5px solid var(--gold);
+  box-shadow:0 0 26px rgba(229,181,120,0.25);
+}
+.derin-left{display:flex;align-items:center;gap:12px}
+.derin-left .icon-wrap{
+  width:36px;height:36px;border-radius:11px;
+  background:rgba(229,181,120,0.14);
+  border:1px solid rgba(229,181,120,0.38);
+  color:var(--gold);
+}
+.derin-left b{margin-top:0;font-size:14px;color:#ffe8cc}
+.derin-badge{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.08em;
+  padding:5px 10px;
+  border-radius:99px;
+  background:rgba(229,181,120,0.14);
+  border:1px solid rgba(229,181,120,0.38);
+  color:var(--gold);
+  white-space:nowrap;
+}
+
+.derin-submenu{
+  margin-top:9px;
+  background:linear-gradient(160deg,#210712,#0e0307);
+  border:1px solid #701a38;
+  border-radius:15px;
+  padding:10px;
+  box-shadow:0 14px 34px rgba(0,0,0,0.75);
+  animation:fadeSlide .22s ease-out;
+}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.derin-sub-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:10px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--gold);
+  padding:0 4px 8px;
+  border-bottom:1px solid rgba(112,26,56,0.45);
+  margin-bottom:8px;
+}
+.derin-levels{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.lvl-btn{
+  background:#16050c;
+  border:1px solid #4d1328;
+  border-radius:11px;
+  padding:9px 10px;
+  color:#f8e6ed;
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  transition:all .18s;
+}
+.lvl-btn:active{transform:scale(.97)}
+.lvl-btn.active{
+  background:linear-gradient(135deg,#520e27,#290613);
+  border-color:var(--gold);
+  box-shadow:0 0 16px rgba(229,181,120,0.22);
+}
+.lvl-top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.lvl-name{font-size:11.5px;font-weight:700;line-height:1.25}
+.lvl-pct{
+  font-size:10px;
+  font-weight:800;
+  color:var(--gold);
+  background:rgba(229,181,120,0.14);
+  padding:2px 6px;
+  border-radius:99px;
+  flex-shrink:0;
+}
+.lvl-bar{height:3px;width:100%;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden}
+.lvl-fill{height:100%;background:linear-gradient(90deg,var(--crimson),var(--gold));border-radius:99px}
+
+.card{
+  margin-top:16px;
+  border:1px solid #751b3b;
+  border-radius:22px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(184,29,78,0.34), transparent 65%),
+    radial-gradient(circle at 50% 100%, rgba(110,14,44,0.25), transparent 60%),
+    linear-gradient(165deg,#240814,#0c0206 80%);
+  padding:24px 18px;
+  text-align:center;
+  min-height:270px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  box-shadow:
+    0 22px 55px rgba(0,0,0,0.85),
+    0 0 35px rgba(184,29,78,0.16),
+    inset 0 1px 0 rgba(255,210,228,0.12);
+  transform-style:preserve-3d;
+  transition:transform .6s cubic-bezier(.2,.75,.2,1),box-shadow .4s;
+}
+.card::before{
+  content:"☽  ✦  ☾";
+  position:absolute;
+  top:11px;
+  font-size:10px;
+  letter-spacing:6px;
+  color:rgba(229,181,120,0.4);
+}
+.card.flip{
+  transform:rotateY(360deg);
+  box-shadow:0 22px 60px rgba(184,29,78,0.42), 0 0 40px rgba(242,92,138,0.22);
+}
+.tag{
+  color:var(--gold);
+  font-size:10px;
+  letter-spacing:.17em;
+  font-weight:800;
+  margin-top:10px;
+}
+.lock{
+  font-size:38px;
+  margin:16px 0;
+  animation:heartbeat 2.2s ease-in-out infinite;
+  filter:drop-shadow(0 0 16px rgba(242,92,138,0.55));
+}
+.question{
+  font:bold 20.5px/1.45 Georgia,"Times New Roman",serif;
+  color:#fff0f5;
+  margin:16px 0;
+  text-shadow:0 2px 12px rgba(0,0,0,0.6);
+}
+.sub{font-size:12px;color:#c7a5b3;line-height:1.5;max-width:92%}
+
+.btn{
+  width:100%;
+  border:1px solid rgba(255,190,215,0.22);
+  border-radius:14px;
+  padding:14px 16px;
+  font-size:14px;
+  font-weight:800;
+  margin-top:10px;
+  background:linear-gradient(105deg,#a31846,#590b25);
+  color:#fff;
+  box-shadow:0 8px 24px rgba(163,24,70,0.38);
+  transition:transform .16s,filter .16s;
+}
+.btn:active{transform:scale(.985);filter:brightness(1.14)}
+.btn.secondary{
+  background:#1c0710;
+  border:1px solid #4f142a;
+  color:#edd0dc;
+  box-shadow:none;
+}
+.btn.good{
+  background:linear-gradient(105deg,#226b53,#134232);
+  border-color:rgba(130,235,195,0.24);
+  box-shadow:0 6px 20px rgba(34,107,83,0.32);
+}
+.btn:disabled{opacity:.35}
+
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:14px;padding:0 2px}
+.note{text-align:center;color:#997685;font-size:11px;line-height:1.55;margin:18px 4px 0}
+.hidden{display:none!important}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.toast{
+  position:fixed;
+  bottom:calc(20px + env(safe-area-inset-bottom));
+  left:50%;
+  transform:translateX(-50%);
+  background:#f7d7e4;
+  color:#210611;
+  padding:10px 16px;
+  border-radius:99px;
+  font-size:12px;
+  font-weight:700;
+  box-shadow:0 8px 30px rgba(0,0,0,0.85);
+  display:none;
+  white-space:nowrap;
+  z-index:20;
+}
+
+.heart{
+  position:fixed;
+  bottom:-35px;
+  z-index:0;
+  pointer-events:none;
+  color:#e04878;
+  opacity:0;
+  animation:floatUp linear forwards;
+  text-shadow:0 0 14px rgba(224,72,120,0.65);
+}
+@keyframes floatUp{
+  0%{transform:translateY(0) rotate(0) scale(.7);opacity:0}
+  15%{opacity:.5}
+  85%{opacity:.24}
+  100%{transform:translateY(-110vh) rotate(32deg) scale(1.28);opacity:0}
+}
+@keyframes heartbeat{
+  0%,100%{transform:scale(1)}
+  14%{transform:scale(1.11)}
+  28%{transform:scale(1.02)}
+  42%{transform:scale(1.09)}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="ambient-ornament" aria-hidden="true">☾ ✦ ♡</div>
+<main class="app">
+  <header class="hero">
+    <div class="eyebrow">VELVET NOIR • DARK ROMANCE</div>
+    <h1>YASAKLI KARTLAR</h1>
+    <p>Loş ışıklar • Tutkulu fısıltılar • Sadece ikinize özel</p>
+    <div class="pill"><span>☾</span> 18+ • KARŞILIKLI RIZA ESASTIR <span>✦</span></div>
+  </header>
+
+  <section class="scores">
+    <div class="score active-turn" id="scoreBox0"><small>1. OYUNCU</small><strong id="score0">0</strong><span id="pass0">3 pas hakkı</span></div>
+    <div class="score" id="scoreBox1"><small>2. OYUNCU</small><strong id="score1">0</strong><span id="pass1">3 pas hakkı</span></div>
+  </section>
+
+  <div class="music-box">
+    <div class="music">
+      <button id="musicToggle" type="button" onclick="toggleMusic()">♫ Gece Ambiyansı</button>
+      <label>Derin kadife &amp; kalp ritmi ambiyansı<input id="volume" type="range" min="0" max="100" value="32" aria-label="Müzik ses seviyesi"></label>
+    </div>
+
+    <div class="spotify-bar">
+      <div class="spotify-info"><span class="spotify-dot"></span><span>Uvu • Spotify Listem (102 şarkı)</span></div>
+      <div class="spotify-actions">
+        <button type="button" class="sp-btn list-toggle" onclick="toggleUvuList()">♪ Parçalar</button>
+        <a id="spotifyOpenBtn" class="sp-btn" href="https://open.spotify.com/track/131SfRMv57LKf8xtaSt39k" target="_blank" rel="noopener noreferrer">↗ Spotify</a>
+        <button type="button" class="sp-btn cfg" onclick="toggleSpotifyDrawer()">Bağlantı</button>
+      </div>
+    </div>
+
+    <div id="uvuPanel" class="uvu-panel hidden">
+      <div class="uvu-head">
+        <input id="uvuSearch" class="uvu-search" type="search" placeholder="Uvu listesinde şarkı veya sanatçı ara..." oninput="filterUvuTracks()">
+        <button type="button" class="uvu-shuffle" onclick="playRandomUvuTrack()">🎲 Rastgele</button>
+      </div>
+      <div id="uvuList" class="uvu-list"></div>
+      <div id="spotifyEmbedWrap" class="spotify-embed-wrap hidden"></div>
+    </div>
+
+    <div id="spotifyDrawer" class="spotify-drawer hidden">
+      <div class="spotify-input-row">
+        <input id="spotifyUrlInput" type="url" placeholder="Spotify çalma listesi bağlantısı yapıştır..." aria-label="Spotify çalma listesi bağlantısı">
+        <button type="button" onclick="saveSpotifyPlaylist()">Kaydet</button>
+      </div>
+      <p class="spotify-note">CSV kitaplığındaki 102 parçalık "Uvu" listen yüklendi. Parçaya dokunarak mini oynatıcıda önizleyebilir veya doğrudan Spotify uygulamasında açabilirsin.</p>
+    </div>
+  </div>
+
+  <h2><span>Şu an oynayan</span></h2>
+  <div class="players">
+    <button id="p0" class="active" onclick="setPlayer(0)">1. Oyuncu</button>
+    <button id="p1" onclick="setPlayer(1)">2. Oyuncu</button>
+  </div>
+
+  <h2><span>Kategori seç</span></h2>
+  <section class="categories" id="categories"></section>
+
+  <div id="derinSubmenu" class="derin-submenu hidden" aria-label="Derin seviye seçimi">
+    <div class="derin-sub-head">
+      <span>☽ Derinlik Seviyesi Seç</span>
+      <span id="derinActiveLabel">Yoğunluk: %25</span>
+    </div>
+    <div class="derin-levels" id="derinLevels"></div>
+  </div>
+
+  <section class="card" id="playingCard">
+    <div class="tag" id="cardTag">GİZLİ KART</div>
+    <div class="lock" id="lock">🔒</div>
+    <div class="question" id="question">Bir kart aç ve birbirinizin gizli dünyasını keşfedin.</div>
+    <div class="sub" id="hint">Kart açıldığında soru veya görev burada görünecek.</div>
+  </section>
+
+  <button class="btn" id="reveal" onclick="revealCard()">🌹 Kartı aç</button>
+  <button class="btn good hidden" id="done" onclick="completeCard()">Cevapladım · +1 puan</button>
+  <button class="btn secondary hidden" id="pass" onclick="passCard()">Pas geç</button>
+
+  <div class="meta">
+    <span id="progress">Tamamlanan kart: 0</span>
+    <span id="deckProgress">Kategori 1 / 8</span>
+  </div>
+
+  <button class="btn secondary" style="margin-top:16px" onclick="resetGame()">↻ Oyunu sıfırla</button>
+  <p class="note">İkiniz de her soruyu veya görevi reddedebilirsiniz. Pas hakkı sınırlı görünse de rıza sınırsızdır: istediğiniz an durabilir veya kartı atlayabilirsiniz. Puan için kendinizi zorlamayın.</p>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const UVU_TRACKS = [{"name": "Who Do You Want", "artist": "Ex Habit", "id": "131SfRMv57LKf8xtaSt39k"}, {"name": "Most High", "artist": "Boon", "id": "3X18jfoRfkJPJUt3yAZpux"}, {"name": "Jump", "artist": "Silent Child", "id": "3pAUEs5pVQwmchecHov853"}, {"name": "Storm", "artist": "Honors", "id": "3XdA1cNg7jXlJrQtE9huLR"}, {"name": "Silk", "artist": "Elijah Blond", "id": "1MXrRq5uQ95VbDLClkVdRe"}, {"name": "Lowlife", "artist": "Adam Jensen", "id": "02zFk3c748KgXfqaIgnDgL"}, {"name": "Don't Worry", "artist": "Boon", "id": "6E6kp718znLEkShrv1JCO6"}, {"name": "AĞAÇLAR AYAKTA ÖLÜR", "artist": "TERSKELEPCE", "id": "6FzIbGO0j0WwdcPgNzst4V"}, {"name": "Every High", "artist": "Kyson", "id": "7kzz52nsw2wy0LPQ84ynHE"}, {"name": "Alien - Acoustic", "artist": "Dennis Lloyd", "id": "5IYKZF1nw5V0GtxQN7mspQ"}, {"name": "Aura", "artist": "Dennis Lloyd", "id": "5GoWczqfKJr4kBO93ClKa2"}, {"name": "Playa (Say That)", "artist": "Dennis Lloyd", "id": "2WJvWaHWbQRSeHMQlcFEOx"}, {"name": "GFY", "artist": "Dennis Lloyd", "id": "10KQrsptNFQ0rwr7rHYjeu"}, {"name": "Nevermind", "artist": "Dennis Lloyd", "id": "63SevszngYpZOwf63o61K4"}, {"name": "Never Go Back", "artist": "Dennis Lloyd", "id": "2QrXzOqLCVDRZHkToA0tSR"}, {"name": "Snow White", "artist": "Dennis Lloyd", "id": "0T4YziOpifV4Eo9XsMPp2X"}, {"name": "Öyle kolay aşık olmam", "artist": "Canozan", "id": "2k62KlwlLa2o7gdXvopqW6"}, {"name": "Young Right Now", "artist": "Robin Schulz", "id": "0JpEMzTHbt2zBIXrntrXzG"}, {"name": "Meditation", "artist": "Dennis Lloyd", "id": "2N2d32K3p3m3K2dLImFOSH"}, {"name": "Feeling Good", "artist": "Muse", "id": "5PK1JCSdr34gWgzYHgt3Jq"}, {"name": "Sex, Drugs, Etc.", "artist": "Beach Weather", "id": "7DbdUf8aHSYoliSjO6LZv6"}, {"name": "Where's My Love", "artist": "SYML", "id": "1B62o4CbdL9ckGvwsz2cgn"}, {"name": "It's Called: Freefall - Sped Up", "artist": "noturgf", "id": "5tPCT2Xp6p8chUIoy6VOJW"}, {"name": "Killing Me", "artist": "Omar Apollo", "id": "5BhK8Mho223YLPQOLfzWNP"}, {"name": "My Love", "artist": "Kovacs", "id": "0uEftEHpAjuL2V6NScCs4n"}, {"name": "all my friends are fake", "artist": "Tate McRae", "id": "3xF2FcXiJjWQUqUYvrp4NT"}, {"name": "Toprak Yağmura - Akustik", "artist": "Canozan", "id": "3FoxsQsG5Z9bMuqdF5szJO"}, {"name": "Taste of the Divine", "artist": "Shaker", "id": "4AjE48Y6jK4phaQyGODpsA"}, {"name": "Out Of My Mind", "artist": "Gentrammel", "id": "01UeBfllW39eaKdiCw556R"}, {"name": "that's how it goes", "artist": "Asal", "id": "5qtk6yMO0JXqtEzwEAsREF"}, {"name": "Put It on Me", "artist": "Matt Maeson", "id": "7tySfDFfBiCjraLdoy6In5"}, {"name": "You Put a Spell on Me", "artist": "Austin Giorgio", "id": "0j22qHa0UFrzpAZnQ40XO9"}, {"name": "When A Blind Man Cries - Remastered", "artist": "Deep Purple", "id": "0JtcFIgrkSagrM5JdFakeO"}, {"name": "Come Home", "artist": "Jace June", "id": "4Hs0dbbWphP4ILaGaV9dYb"}, {"name": "The Wall", "artist": "PatrickReza", "id": "4yQ9L9UGPf90d4JpqcsbmR"}, {"name": "Where Are You?", "artist": "Elvis Drew", "id": "2a7g5XnkzrfiNsAVpEXbob"}, {"name": "I Can't Go on Without You", "artist": "KALEO", "id": "1dX6oGAG5PaexuPj29PsYd"}, {"name": "Tip Toe", "artist": "PatrickReza", "id": "1qys87gdRHllBT34ansI0c"}, {"name": "I Feel Like I'm Drowning", "artist": "Two Feet", "id": "3aauaXWRgwCMoykMbI0Jq1"}, {"name": "Bad Drugs", "artist": "King Kavalier", "id": "7eIoao9xGQ8tAbmPa5DDLE"}, {"name": "Fire In My Head", "artist": "Two Feet", "id": "0O0l3h1tIwwec328IXT8NI"}, {"name": "You?", "artist": "Two Feet", "id": "7aW115ZGsZcA0Y2HQxiUIU"}, {"name": "Love Is a Bitch", "artist": "Two Feet", "id": "6MiVIH3fQlmz44jGx2DXn4"}, {"name": "Do It For Me", "artist": "Rosenfeld", "id": "7GR2ZDBAdqiRPeuoRc6nnX"}, {"name": "Her Life", "artist": "Two Feet", "id": "3lML37ujKr8GdxQqCYkCoz"}, {"name": "No Scrubs", "artist": "Unlike Pluto", "id": "5diufoHZPKvTBMut2NLzbf"}, {"name": "nobody", "artist": "Toby Mai", "id": "0TUR6yCXeddzttZXplNLp4"}, {"name": "Baby", "artist": "Elvis Drew", "id": "66zDXIokdRMWWNrDSwKT0M"}, {"name": "I Want It", "artist": "Two Feet", "id": "1pV3J1Zk5mh20ncHiGlPhe"}, {"name": "Quick Musical Doodles", "artist": "Two Feet", "id": "7tZdkPtebOG29TzPPHlsem"}, {"name": "Back Of My Mind", "artist": "Two Feet", "id": "4uj4utePoGkOSAkAIFNAB9"}, {"name": "Colors", "artist": "Elvis Drew", "id": "6YC4FkSpChcCQiYLGsPlb3"}, {"name": "Bad Talk", "artist": "Elvis Drew", "id": "4A7CQfgd1xmYYEgOXEH22q"}, {"name": "November", "artist": "PatrickReza", "id": "1PErUjtYRgYbEE5WgvNADp"}, {"name": "I Don't Need Your Name", "artist": "Rosenfeld", "id": "105aiu3bNfj4gQCl2nOSN6"}, {"name": "Cool Cool Boy", "artist": "Rosenfeld", "id": "1b9EeAMdUelH6wSMZNQDvE"}, {"name": "Woman", "artist": "Emmit Fenn", "id": "39pBQ9kYMr9hKpEDHePXJP"}, {"name": "Stones", "artist": "Emmit Fenn", "id": "0X3YHaIi9tDCnwivcXsIos"}, {"name": "Toxic", "artist": "Omido", "id": "337205OvZD52eTGmSxbjWJ"}, {"name": "SWEAT", "artist": "PatrickReza", "id": "6SvIB3U0P8akC5HEWELt4G"}, {"name": "Poison Ivy", "artist": "Hemi Moore", "id": "7cJAomLwxwAUbaAOXww9J3"}, {"name": "You Say", "artist": "Two Feet", "id": "7ERD3wzsj1VGhORdxamue7"}, {"name": "Apartment", "artist": "BOBI ANDONOV", "id": "51nagRIITUODE4hBxadytm"}, {"name": "Dangerous Woman", "artist": "Rosenfeld", "id": "7CsKuex0uy9bkdTVNXngTh"}, {"name": "Can't Forget You", "artist": "NEVR KNØW", "id": "7wUZkiB0Euf97OSgIBsckE"}, {"name": "PLEASE", "artist": "Omido", "id": "7xcU6jomyxCkWHazhRp4W6"}, {"name": "Her", "artist": "Rosenfeld", "id": "7gEYh0rLYqoz2nZ5Qwm1bE"}, {"name": "Tonight", "artist": "R3YAN", "id": "5cRH1ygpzvrTXo4vGyrxs3"}, {"name": "THE RIDE", "artist": "Omido", "id": "56UsK8ziDSA2SrD7hPtApH"}, {"name": "FEEL", "artist": "Beneld", "id": "5szqwdttYpH4DSZtGOSJg5"}, {"name": "Voyeur Girl", "artist": "Stephen", "id": "6RRWvNFxFbPqaeaXZBUngv"}, {"name": "Doesn't Rain In Hell", "artist": "Elvis Drew", "id": "2NRN2yQrpc4rmRseYt5okh"}, {"name": "Twisted", "artist": "Two Feet", "id": "4Zgo9uf4jURl7tjCBmUjy2"}, {"name": "Know About Love", "artist": "Donny", "id": "7bLsJE3FMTe5jCbt7ludZi"}, {"name": "Black Magic", "artist": "Jaymes Young", "id": "7drLhxwt6idqexeSk4Zuf4"}, {"name": "Searing", "artist": "Imaginary Ambition", "id": "111IJicEoxLxRLVHQfTMGb"}, {"name": "Too Late To Love You", "artist": "Ex Habit", "id": "1XP6izZrqT8FsMaLKDAnUP"}, {"name": "Heal Me", "artist": "FARR", "id": "1oQzBqAv9zvLFUd2HvS77O"}, {"name": "Fuck You", "artist": "Silent Child", "id": "6gkqY0rDnrzGwGpFyTugi9"}, {"name": "Bad Girls Do It Well", "artist": "Ex Habit", "id": "1XtlbDOaGXSKqh2BTG7uK9"}, {"name": "abuse me", "artist": "Ex Habit", "id": "50GucKo1Nu5nL8froT0UPx"}, {"name": "Manipulate", "artist": "mxze", "id": "158y2GoZlvK2LAwNG6eK3K"}, {"name": "Three Feet Away", "artist": "Vanglowe", "id": "5RyWVF0feIdnuO8tTPyfyw"}, {"name": "Faithful - Stripped", "artist": "BOBI ANDONOV", "id": "22UhfsvTCncaiK2X7tP2By"}, {"name": "Tennessee Whiskey", "artist": "Austin Giorgio", "id": "5pMW6Ns5Qr6NvXWe7bZjN8"}, {"name": "Body - Slowed & Reverb", "artist": "Rosenfeld", "id": "3XJShKFRCP6HMl5Rp2EFny"}, {"name": "Roundabout", "artist": "Born Human", "id": "4ov4Mcm9JbP3JP07J1ZQwt"}, {"name": "Gimme Love", "artist": "Rosenfeld", "id": "4nlXiqaBV1hiB9bQaFpzpf"}, {"name": "Fantasy", "artist": "Black Atlass", "id": "3UVVNiFBnYuORmpaYifi6q"}, {"name": "Love, Hate.", "artist": "Addict.", "id": "2NoSMcjXVwg9kijgFqZqX9"}, {"name": "Mulholland Drive", "artist": "Rhea Robertson", "id": "28TS1k9smnbnWfr44eRhUK"}, {"name": "VANISH (INTERLUDE).", "artist": "SUNDERWORLD", "id": "0pjFXzB2nzUp8xCq2vAtXt"}, {"name": "Sex in Paris", "artist": "Nikki Idol", "id": "7Hrjc5ixtwNciQ9vTjg1jN"}, {"name": "Let Me", "artist": "ORZC", "id": "3Km3uYfa0iHe8yD4hxGCZl"}, {"name": "Worship", "artist": "Ari Abdul", "id": "6TURPlJoVlJBtTwFZo0RUr"}, {"name": "Fumes", "artist": "Oscen", "id": "7tg3pkrgVIuYeGOTVbdpCF"}, {"name": "The Way You Make Me Feel", "artist": "Elyah", "id": "4ZgKAKnNimbRC3wvuVsZ0r"}, {"name": "I Need a Man", "artist": "Born Human", "id": "4B0K96Zw4tDIC7QiP48Z0w"}, {"name": "I'm Yours", "artist": "ORYL", "id": "5u9qbiEESgBfO4AM1jlm0l"}, {"name": "THE REPLACEMENT", "artist": "Kae", "id": "6aKEeJoHbshbkCAzgLQD78"}, {"name": "Drink Me", "artist": "Michele Morrone", "id": "4CSDGcaQ4WY19JN2zny5OY"}, {"name": "take my love", "artist": "Toby Mai", "id": "23kvFQZuGxd51Tucsd1ouk"}];
+
+const ICONS = {
+  rose: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2.6 0-4.5 2-4.5 4.4 0 1.4.7 2.6 1.7 3.4-2.3.3-4.2 2-4.2 4.3 0 2.5 2.2 4.4 4.8 4.4H14c2.6 0 4.8-1.9 4.8-4.4 0-2.3-1.9-4-4.2-4.3 1-.8 1.7-2 1.7-3.4C16.5 5 14.6 3 12 3z"/><path d="M12 19.5v2.5"/><path d="M9.5 14.5c1.2 1 3.8 1 5 0"/></svg>',
+  heart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.7-9.3-9.6C1.2 7.2 3.8 4 7.2 4c2.1 0 3.8 1.1 4.8 2.6C13 5.1 14.7 4 16.8 4c3.4 0 6 3.2 4.5 6.9-1.8 4.9-9.3 9.6-9.3 9.6z"/><path d="M8.2 7.5c-.9.3-1.5 1.1-1.6 2"/></svg>',
+  moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5c0-.6.1-1.1.2-1.7A8.5 8.5 0 1 0 21.2 14.3c-.6.1-1.1.2-1.7.2z"/><path d="M17.5 4.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>',
+  star: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.2 5.3L19.5 10l-5.3 2.2L12 17.5l-2.2-5.3L4.5 10l5.3-2.2L12 2.5z"/><circle cx="18.5" cy="5.5" r="1"/><circle cx="5.5" cy="18.5" r="1"/></svg>',
+  sparkHeart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7-4.5-8.8-9.2C1.9 7.8 4.3 5 7.5 5c1.9 0 3.5 1 4.5 2.4C13 6 14.6 5 16.5 5c3.2 0 5.6 2.8 4.3 6.3-1.8 4.7-8.8 9.2-8.8 9.2z"/><path d="M18.5 2.5v2.4M17.3 3.7h2.4"/></svg>',
+  crescentStar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 15.2A7.5 7.5 0 0 1 8.8 5.5c0-.6.1-1.1.2-1.7A8 8 0 1 0 20.2 15c-.6.1-1.1.2-1.7.2z"/><path d="M17.5 3.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path d="M12 13.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/></svg>'
+};
+
+const mainDecks = [
+  {
+    name: 'Gizli Fanteziler',
+    icon: ICONS.rose,
+    ornament: '🌹 ✦',
+    desc: 'Gizli arzular ve merak edilen deneyimler.',
+    cards: [
+      'Bugüne kadar partnerine söylemeye çekindiğin bir fantezini anlat.',
+      'Birlikte denemek istediğin en cesur romantik deneyim nedir?',
+      'Hayalindeki kusursuz yetişkinler gecesini anlat.',
+      'Bir rol veya karakter canlandırmayı merak eder misin?',
+      'Seni en çok heyecanlandıran ortam nasıl olurdu?',
+      'Partnerinin senden gerçekleştirmesini istediğin bir hayalini söyle.',
+      'Daha önce hiç konuşmadığınız bir arzunu paylaş.',
+      'Birlikte gerçekleştirmek istediğin üç yeni deneyimi say.',
+      'Sana göre merak ile sınır arasındaki çizgi nerede başlar?',
+      'Bir fantezini gerçeğe dönüştürmek için hangi koşullara ihtiyaç duyarsın?',
+      'Hayalindeki romantik kaçamak nerede ve nasıl olurdu?',
+      'Bir akşam boyunca bütün planı partnerin yapsa ne yaşamak isterdin?',
+      'Sana göre en çekici sürpriz nasıl olmalı?',
+      'Birlikte öğrenmek veya keşfetmek istediğin yeni bir şey söyle.',
+      'Filmlerde görüp gerçek hayatta merak ettiğin romantik bir sahne var mı?',
+      'Sana özel hazırlanmış bir geceyi üç kelimeyle tarif et.',
+      'Partnerinle paylaşmak istediğin gizli bir hayalin var mı?',
+      'En çok hangi atmosfer seni romantik hissettirir: mum ışığı, manzara, müzik?',
+      'Birlikte spontane bir yolculuğa çıksanız nereye gitmek isterdin?',
+      'Hayalindeki baş başa tatilin ilk günü nasıl geçerdi?',
+      'Seni özel hissettiren küçük bir fantezi veya hayal anlat.',
+      'Birlikte yapılacak cesur ama romantik bir aktivite seç.',
+      'Partnerinle sadece ikinize ait yeni bir gelenek oluşturacak olsan ne olurdu?',
+      'Bir dileğin hemen gerçekleşse ilişkinizle ilgili ne dilerdin?',
+      'Gelecekte birlikte gerçekleştirmek istediğin en büyük hayal nedir?'
+    ]
+  },
+  {
+    name: 'Mahrem İtiraflar',
+    icon: ICONS.heart,
+    ornament: '♥ ☾',
+    desc: 'Yakınlık, çekim ve özel itiraflar.',
+    cards: [
+      'Partnerinin en çekici bulduğun fiziksel özelliği ne?',
+      'Öpüşürken en sevdiğin şey nedir?',
+      'Hangi dokunuş seni daha çok heyecanlandırıyor?',
+      'Partnerinden daha sık yapmasını istediğin yakınlık davranışı nedir?',
+      'İlk yakınlaşmanızı tekrar yaşamak ister miydin?',
+      'Partnerinin hangi kıyafetini daha çekici buluyorsun?',
+      'En unutamadığın özel anınızı anlat.',
+      'Sana göre ideal bir yakınlaşmanın olmazsa olmazı nedir?',
+      'İlk adımı atmayı mı, karşı tarafın atmasını mı tercih edersin?',
+      'Partnerinin bilmesini istediğin bir mahrem tercihinden bahset.',
+      'Partnerinin sana söylediği en etkileyici iltifat neydi?',
+      'Seni en çok hangi bakış veya mimik etkiliyor?',
+      'Birlikte geçirdiğiniz hangi anı tekrar yaşamak istersin?',
+      'Sarılmanın mı öpüşmenin mi sende daha güçlü bir etkisi var?',
+      'Partnerinin sana yaptığı en romantik jest neydi?',
+      'Kendini en çok ne zaman arzulanan ve sevilen hissediyorsun?',
+      'Partnerinin hangi ses tonu veya sözü hoşuna gidiyor?',
+      'Sana göre romantizmi başlatan en küçük hareket nedir?',
+      'Birlikteyken zamanın durduğunu hissettiğin bir anı anlat.',
+      'Partnerinin senden duymayı sevdiği bir cümle var mı?',
+      'Sana göre en unutulmaz öpücük nasıl olur?',
+      'Yakınlık konusunda konuşmayı kolaylaştıran şey nedir?',
+      'Partnerinin hangi özelliği seni her defasında yeniden etkiliyor?',
+      'Birbirinize daha çok vakit ayırmak için neyi değiştirebilirsiniz?',
+      'Şu an partnerine söylemek istediğin en içten itiraf nedir?'
+    ]
+  },
+  {
+    name: 'Cesur Meydan Okumalar',
+    icon: ICONS.moon,
+    ornament: '☾ ✦',
+    desc: 'Karşılıklı rızayla görevler ve sürprizler.',
+    cards: [
+      'Partnerinin kulağına en cesur iltifatını fısılda.',
+      '30 saniye boyunca gözlerinin içine bak.',
+      'Partnerine unutamadığın bir öpücüğü hatırlat.',
+      'Bir sonraki romantik gecenin planını yap.',
+      'Partnerine özel bir dans et.',
+      'Onun seçtiği bir şarkıyla birlikte dans edin.',
+      'Partnerine üç cesur soru sor.',
+      'Birbirinize özel bir sürpriz sözü verin.',
+      'Partnerine hoşuna giden bir yakınlık biçimini anlat ve fikrini sor.',
+      'Birbirinize sırayla birer romantik dilek söyleyin.',
+      'Partnerine 20 saniyelik içten bir iltifat konuşması yap.',
+      'El ele tutuşup bir dakika boyunca göz göze kalın.',
+      'Partnerinin en sevdiğin üç özelliğini say.',
+      'Bir sonraki buluşmanız için küçük bir sürpriz planla.',
+      'Partnerine romantik bir lakap bul ve nedenini açıkla.',
+      'Birlikte yavaşça dans edin; müzik yoksa biriniz mırıldansın.',
+      'Partnerine onu ne zaman özlediğini anlat.',
+      'Birbirinize sırayla birer tatlı anınızı hatırlatın.',
+      'Partnerinin elini öp ve ona güzel bir şey söyle.',
+      '30 saniyede partnerini güldürmeye çalış.',
+      'Birlikte hayalinizdeki randevuyu canlandırın.',
+      'Partnerine üç farklı şekilde teşekkür et.',
+      'Birbirinize gözlerinizi kapatıp romantik bir dilek söyleyin.',
+      'Partnerine özel kısa bir aşk şiiri uydur.',
+      'Bir sonraki hafta için ikinizin yapacağı bir aktivite seçin.'
+    ]
+  },
+  {
+    name: 'Sınırları Keşfet',
+    icon: ICONS.star,
+    ornament: '✦ ☾',
+    desc: 'İstekler, sınırlar ve yeni keşifler.',
+    cards: [
+      'Merak ettiğin ama konuşmaya çekindiğin bir deneyimi anlat.',
+      'Kesinlikle denemek istemediğin bir şey nedir?',
+      'Hangi yeni deneyime açık olabilirsin?',
+      'İlişkinizde daha fazla keşfetmek istediğin şey nedir?',
+      'Partnerinin hangi isteğini daha iyi anlamak istersin?',
+      'Birlikte belirlemek istediğin özel bir sınır var mı?',
+      'Sana göre güven ve tutku nasıl dengelenir?',
+      'Birbirinize üç istek ve üç sınır söyleyin.',
+      'Bir şey denemeden önce hangi güvenceye ihtiyaç duyarsın?',
+      'Fikrini sonradan değiştirirsen partnerinin nasıl davranmasını istersin?',
+      'Bir konuda hayır demeni kolaylaştıran yaklaşım nedir?',
+      'Kendini güvende hissetmek için partnerinden ne beklersin?',
+      'Yeni bir deneyimi konuşmaya başlamak için en rahat yol nedir?',
+      'Birlikte sınırlarınızı düzenli olarak konuşmak ister misiniz?',
+      'Sence ilişkide kişisel alan nasıl korunmalı?',
+      'Partnerin bir konuda kararsızsa nasıl yaklaşmalısın?',
+      'Birlikte denemek isteyip istemediğinizi nasıl netleştirirsiniz?',
+      'Sana göre karşılıklı rıza hangi davranışlarla gösterilir?',
+      'Bir sınırın zamanla değişebileceğini nasıl konuşursunuz?',
+      'Rahatsız olduğunda bunu partnerine nasıl anlatmayı tercih edersin?',
+      'İlişkinizde daha açık iletişim kurmak için neye ihtiyacınız var?',
+      'Sana göre güveni güçlendiren üç davranış nedir?',
+      'Birbirinizin özel alanına saygı göstermenin yolu nedir?',
+      'Birlikte yeni bir şey denemeden önce hangi kuralları koyarsınız?',
+      'Bu oyunda hangi tür soruların hiç sorulmamasını istersin?'
+    ]
+  },
+  {
+    name: 'Romantik Sorular',
+    icon: ICONS.sparkHeart,
+    ornament: '♡ 🌹',
+    desc: 'Aşkınızı, anılarınızı ve gelecek hayallerinizi konuşun.',
+    cards: [
+      'Bana ilk kez ne zaman gerçekten âşık olduğunu hissettin?',
+      'İlişkimizin en güzel üç anısı hangileri?',
+      'Birlikte yaşlanınca nasıl bir hayatımız olsun istersin?',
+      'Bende seni her gün mutlu eden küçük şey nedir?',
+      'İlk buluşmamızdan aklında kalan en net ayrıntı ne?',
+      'Birlikte gitmeyi hayal ettiğin romantik şehir hangisi?',
+      'Sana kendini en çok sevildiğin hissettiren davranış nedir?',
+      'İlişkimiz bir film olsaydı adı ne olurdu?',
+      'Birlikte kurmak istediğin bir gelenek var mı?',
+      'Benden duymaya en çok ihtiyaç duyduğun cümle hangisi?',
+      'Birlikte başardığımız ve gurur duyduğun şey nedir?',
+      'Sence bizi diğer çiftlerden ayıran özellik ne?',
+      'Zor bir gününde sana nasıl destek olmamı istersin?',
+      'Birlikte yeniden yaşamak istediğin tatil veya gün hangisi?',
+      'Bana söylemek isteyip de doğru zamanı beklediğin güzel bir şey var mı?',
+      'Gelecekteki evimizi üç kelimeyle anlat.',
+      'İlişkimizde en çok hangi konuda geliştiğimizi düşünüyorsun?',
+      'Sana göre mükemmel bir pazar gününü birlikte nasıl geçiririz?',
+      'Beni özlediğinde aklına ilk hangi anımız geliyor?',
+      'Birlikte öğrenmek istediğin yeni bir hobi var mı?',
+      'Benden aldığın en güzel sürpriz neydi?',
+      'İlişkimizde daha sık yapmamızı istediğin şey nedir?',
+      'Birbirimize yazacağımız küçük bir aşk notunda ne yazardı?',
+      'Beş yıl sonraki kendimize bir mesaj göndersek ne derdik?',
+      'Şu an bana tek bir dilek hakkı versen ne dilerdin?'
+    ]
+  },
+  {
+    name: 'Birlikte Yapılacaklar',
+    icon: ICONS.rose,
+    ornament: '🌹 ☾',
+    desc: 'Eğlenceli, romantik ve karşılıklı rızaya dayalı mini görevler.',
+    cards: [
+      'Birbirinize 30 saniye boyunca sarılın.',
+      'Telefonları bir kenara bırakıp iki dakika sadece sohbet edin.',
+      'Birlikte sıradaki randevunuz için üç fikir üretin.',
+      'En sevdiğiniz ortak şarkıyı açıp birlikte dans edin.',
+      'Birbirinize gözlerinize bakarak üç güzel şey söyleyin.',
+      'Birlikte komik bir selfie pozu verin.',
+      'Partnerinize sevdiği bir içeceği hazırlamayı teklif edin.',
+      'Birbirinizin eline küçük bir kalp çizin.',
+      'Sırayla çocukluğunuzdan komik bir an anlatın.',
+      'Birlikte hayalinizdeki tatilin rotasını çizin.',
+      'Birbirinize beş dakikalık omuz masajı teklif edin; ikiniz de isterseniz yapın.',
+      'Birlikte sevdiğiniz bir filmi seçip izleme gecesi planlayın.',
+      'Partneriniz için üç şarkılık mini bir liste hazırlayın.',
+      'Birbirinize hiç bilmediğiniz bir iltifat söyleyin.',
+      'Birlikte mutfakta yeni bir tarif denemek için gün belirleyin.',
+      'Sırayla birbirinizin portresini çizin.',
+      'Birlikte 60 saniyelik yavaş dans edin.',
+      'Birbirinize bir sonraki buluşmada giymek istediğiniz rengi seçin.',
+      'Birlikte bir kutu anı hazırlamak için ilk notu yazın.',
+      'Partnerinize sevdiği bir konuda içten bir soru sorun.',
+      'Birlikte kısa bir yürüyüş rotası belirleyin.',
+      'Birbirinize komik bir takma ad bulun.',
+      'Birlikte gelecekte yapmak istediğiniz 10 şeyi listeleyin.',
+      'Partnerinizin seçtiği bir oyunu veya aktiviteyi birlikte deneyin.',
+      'Günün sonunda birbirinize teşekkür edeceğiniz bir şeyi söyleyin.'
+    ]
+  },
+  {
+    name: 'Tatlı Anlar',
+    icon: ICONS.star,
+    ornament: '✦ ♡',
+    desc: 'Romantik, eğlenceli ve sevimli sorular ile mini görevler.',
+    cards: [
+      'Benimle ilgili ilk izlenimin neydi ve şu an ne kadar değişti?',
+      'Partnerinin burnunun ucuna minik bir öpücük kondur.',
+      'Beni tek bir tatlı veya meyveye benzetsen ne olurdum, neden?',
+      '20 saniye boyunca sadece gözlerle anlaşmaya çalışın; gülen kaybeder.',
+      'Birlikte çekildiğimiz en sevdiğin fotoğraf hangisi ve o an ne hissediyordun?',
+      'Partnerinin avuç içine parmağınla gizli bir kelime yaz; tahmin etsin.',
+      'Sabah uyandığımda yaptığım en sevimli veya komik hareket sence ne?',
+      'Birbirinize en komik çocukluk lakabınızı itiraf edin.',
+      'Şu an ikimiz de aynı anda en sevdiğimiz ortak anımızı söyleyelim; bakalım tutacak mı?',
+      'Partnerinin saçlarını 30 saniye boyunca şefkatle okşa.',
+      'Bana gizlice taktığın ama hiç söylemediğin sevimli bir lakap var mı?',
+      'İkimizin başrolde olduğu bir çizgi film olsaydı nasıl bir hikayesi olurdu?',
+      'Partnerine sadece üç kelimeyle neden onunla mutlu olduğunu anlat.',
+      'Sırayla birbirinizin en çok taklit edilebilecek tatlı bir huyunu canlandırın.',
+      'Bugün seni gülümseten en küçük detayı partnerinle paylaş.',
+      'El ele tutuşun ve birbirinize sırayla "İyi ki..." ile başlayan bir cümle kurun.',
+      'Birlikte yağmurlu bir günde evde mahsur kalsak ilk ne yapardık?',
+      'Partnerinin yüzünde en sevdiğin noktaya minik bir buse bırak.',
+      'Beni en çok hangi halimle görünce için ısınıyor?',
+      '15 saniye içinde partnerini en içten şekilde övecek üç cümle kur.',
+      'Birlikte yaşlanıp bankta oturduğumuzda sence en çok neye güleriz?',
+      'Partnerine sevdiği bir şarkının nakaratını mırıldanarak söyle.',
+      'İlişkimizin bir kokusu olsaydı sence ne kokardı?',
+      'Birbirinize sarılın ve 10 saniye boyunca hiç konuşmadan sadece nefesinizi dinleyin.',
+      'Şu an bu oyundan sonra birlikte yapacağımız en tatlı mini plan ne olsun?'
+    ]
+  }
+];
+
+const derinLevels = [
+  {
+    id: 'derin_1',
+    name: 'Romantik & Flörtöz',
+    intensity: 25,
+    desc: 'Yumuşak kıvılcımlar, zarif flört ve yakınlaşma.',
+    cards: [
+      'Partnerinin gözlerine bakarak onda ilk fark ettiğin çekici detayı söyle.',
+      'Partnerinin elini tut ve bileğinin iç kısmına nazik bir öpücük bırak.',
+      'Seni en çok etkileyen flört cümlesi veya bakış biçimi nedir?',
+      '30 saniye boyunca partnerine sadece ses tonunla ne kadar özel olduğunu hissettir.',
+      'Birlikte geçirdiğiniz en flörtöz akşamı kendi cümlelerinle anlat.',
+      'Partnerinin boynuna veya omzuna 5 saniyelik sıcak bir dokunuş bırak.',
+      'Sana göre mükemmel bir randevunun ilk 10 dakikası nasıl başlamalı?',
+      'Partnerinin kulağına onu neden çekici bulduğunu fısılda.',
+      'Birbirinize hiç söylemediğiniz tatlı bir beğeniyi şu an itiraf edin.',
+      'Partnerinle yavaş bir ritimde 45 saniye boyunca yakın dans edin.',
+      'Seni en hızlı heyecanlandıran küçük jest nedir?',
+      'Partnerinin dudağının kenarına minik, yavaş bir öpücük kondur.',
+      'İlk öpücüğünüzden önceki o son birkaç saniyede aklından ne geçiyordu?',
+      'Partnerinin sevdiğin bir kokusunu veya ten hissini üç kelimeyle tarif et.',
+      'Göz teması kurarak 20 saniye boyunca hiç konuşmadan gülümseyin.',
+      'Sana göre flört etmenin en zarif yolu nedir?',
+      'Partnerinin parmaklarını kendi parmaklarınla kilitle ve 30 saniye öyle kal.',
+      'Bugün partnerine daha yakın hissetmek için ne yapmak isterdin?',
+      'Partnerinin senden duymayı sevdiği en romantik kelime hangisi?',
+      'Alnını partnerinin alnına yasla ve 15 saniye boyunca gözlerini kapat.',
+      'Birlikte baş başa kalacağınız bir gecede müziği ve ışığı nasıl ayarlardın?',
+      'Partnerine bugün ona dair aklından geçen güzel bir düşünceyi söyle.',
+      'Sana göre bir bakışın en etkileyici hali nasıldır?',
+      'Partnerinin yanağına ve eline sırayla iki yavaş öpücük bırak.',
+      'Şu an ikimiz için romantik bir atmosfer yaratacak tek bir hamle seç.'
+    ]
+  },
+  {
+    id: 'derin_2',
+    name: 'Cesur İtiraflar',
+    intensity: 50,
+    desc: 'Saklı kalan arzular, derin çekim ve samimi yüzleşmeler.',
+    cards: [
+      'Partnerinle ilgili aklından geçen ama dile getirmeye utandığın bir düşünceyi paylaş.',
+      'Vücudunda dokunulmasından en çok hoşlandığın bölge neresi?',
+      'Partnerinin hangi hareketi sende anında yoğun bir çekim uyandırıyor?',
+      'Daha önce hiç itiraf etmediğin, sadece ikinize özel bir arzunu anlat.',
+      'Partnerinin sana yaklaşımında en çok neyi arzuluyorsun?',
+      'Birlikte yaşadığınız en tutkulu anı tüm hislerinle hatırla ve anlat.',
+      'Sence aranızdaki kimyayı en çok ne ateşliyor?',
+      'Partnerinin üzerinde görmeyi en çok sevdiğin şey nedir?',
+      'İlişkinizde daha sık yaşamak istediğin mahrem bir anı tarif et.',
+      'Partnerinin hangi sözü veya fısıltısı seni savunmasız bırakıyor?',
+      'Şu an ortam tamamen ikimize ait olsa ilk ne yapmak isterdin?',
+      'Partnerinle ilgili en gizli merakın nedir?',
+      'Öpüşme tarzınızda en sevdiğin ve daha fazlasını istediğin detay ne?',
+      'Kendini partnerine en çok teslim olmuş hissettiğin an hangisiydi?',
+      'Partnerinin sana nasıl dokunmasını istediğini açıkça tarif et.',
+      'Bugüne kadar partnerinden sakladığın küçük bir romantik sırrı söyle.',
+      'Seni en çok baştan çıkaran atmosfer ve zaman dilimi hangisi?',
+      'Partnerinin kulağına şu an aklından geçen en cesur cümleyi fısılda.',
+      'İlişkinizde tutkuyu canlı tutan en güçlü şey sence nedir?',
+      'Partnerinin hangi bakışı sana "şu an sadece ikimiz varız" dedirtiyor?',
+      'Birlikte denemek isteyip henüz cesaret edemediğin bir yakınlık fikri paylaş.',
+      'Partnerinin seninle ilgili bilmesini istediğin en derin duygu veya arzu ne?',
+      'Sana göre tutku ile şefkatin birleştiği en özel an nasıl olur?',
+      'Partnerine onu ne kadar arzuladığını tek bir içten cümleyle ifade et.',
+      'Bu geceye dair en büyük beklentini dürüstçe söyle.'
+    ]
+  },
+  {
+    id: 'derin_3',
+    name: 'Sınırları Zorla',
+    intensity: 75,
+    desc: 'Yoğun tutku, yüksek çekim ve sınırların eşiğinde keşifler.',
+    cards: [
+      'Partnerinin boynuna 15 saniye boyunca yavaş ve sıcak öpücükler bırak.',
+      'Kontrolü tamamen partnerine bıraksan bu gece senden ne istemesini dilerdin?',
+      'Partnerinin kucağına otur veya iyice yaklaş ve 30 saniye boyunca nefesini hisset.',
+      'Bugüne kadar kurduğun en yoğun, sadece ikinize ait fanteziyi detaylandır.',
+      'Partnerinin en hassas bulduğun noktasına nazikçe dokun ve tepkisini izle.',
+      'Gözlerini kapat; partnerin 30 saniye boyunca istediği bir yere dokunsun veya öpsün.',
+      'İlişkinizde henüz geçmediğiniz ama merak ettiğin o sınırı tarif et.',
+      'Partnerinin kulağına bu gece ona neler yapmak istediğini fısılda.',
+      '45 saniye boyunca ellerinizi kullanmadan sadece dudaklarınız ve yüzünüzle yakınlaşın.',
+      'Partnerinin seni en çok etkileyen sesini veya nefesini taklit et.',
+      'Birlikte yeni bir fantezi senaryosu kurgulayın; ilk sahneyi sen başlat.',
+      'Partnerinin tişörtünün veya gömleğinin altından beline sarıl ve 20 saniye öyle kal.',
+      'Sence tutku anında kuralları esnetmek ilişkinize ne katar?',
+      'Partnerine 20 saniye süren derin ve yavaş bir öpücük ver.',
+      'Birbirinize bu gece için karşılıklı rızaya dayalı tek bir özel kural koyun.',
+      'Partnerinin ellerini tut ve kendi istediğin bir noktaya yönlendir.',
+      'Seni en çok heyecanlandıran rol değişimi veya dinamik hangisi olurdu?',
+      'Partnerinin omzundan boynuna doğru yavaşça öperek ilerle.',
+      'Şu ana kadar söylemeye çekindiğin en cesur isteğini net bir cümleyle söyle.',
+      '1 dakika boyunca birbirinize olabildiğince yakın durup sadece fısıltıyla konuşun.',
+      'Partnerinin seni tamamen etkisi altına aldığı bir anı tarif et.',
+      'Partnerinin dudağını hafifçe öp ve 5 saniye geri çekilip gözlerinin içine bak.',
+      'Birlikte denemek istediğiniz en cesur fikri hayata geçirmek için ilk adımı belirleyin.',
+      'Partnerine ona duyduğun çekimi kelimeler kullanmadan sadece dokunuşunla göster.',
+      'Bu seviyenin sonunda partnerinden istediğin özel bir ödül belirle.'
+    ]
+  },
+  {
+    id: 'derin_4',
+    name: 'MAX SEVİYE',
+    intensity: 100,
+    desc: 'En yüksek yoğunluk, saf tutku ve cesur görevler.',
+    cards: [
+      'Partnerinin boynundan köprücük kemiğine kadar 20 saniye boyunca yavaş ve tutkulu öpücükler bırak.',
+      'Gözlerini bağla veya kapat; partnerin 45 saniye boyunca kontrolü tamamen eline alsın.',
+      'Partnerinin kulağına bu gece yaşamak istediğin en cesur senaryoyu nefesiyle fısılda.',
+      '30 saniye boyunca kesintisiz, derin ve tutkulu bir şekilde öpüşün.',
+      'Partnerinin belinden kavra, kendine çek ve 20 saniye boyunca gözlerini ayırmadan nefesini dinle.',
+      'Partnerinin seçtiği bir kıyafet parçasını çıkar ve ona istediğin bir noktadan dokun.',
+      '1 dakika boyunca partnerinin vücudunda en sevdiğin bölgelere yavaşça masaj yap ve öp.',
+      'Kontrolü 60 saniye boyunca partnerine devret; seninle ilgili her karara rızan dahilinde uyum sağla.',
+      'Partnerinin ellerini başının üzerine nazikçe sabitle ve 15 saniye boyunca boynunu öp.',
+      'Partnerinin dudağını öp, yavaşça geri çekil ve ona şu an ne hissettiğini fısıltıyla söyle.',
+      '45 saniye boyunca sadece dokunuşlar ve öpücüklerle partnerini ne kadar arzuladığını göster.',
+      'Partnerinin sırtına veya göğsüne parmak uçlarınla yavaşça dokunarak 30 saniye boyunca ürpert.',
+      'Partnerini kucağına al veya yanına çek; 40 saniye boyunca aranızda hiç mesafe kalmasın.',
+      'Partnerinin kulağını ve boynunu 20 saniye boyunca sıcak nefesin ve öpücüklerinle keşfet.',
+      'Birbirinizin gözlerinin içine bakarak 30 saniye boyunca en tutkulu öpücüğünüzü paylaşın.',
+      'Partnerinin üzerinde en çekici bulduğun detaya dokun ve 25 saniye boyunca oraya odaklan.',
+      'Partnerine 45 saniyelik duyusal bir dokunuş ritüeli uygula; hızı tamamen sen belirle.',
+      'Partnerinin bileklerinden tutup kendine yaklaştır ve dudağının kenarından başlayarak öp.',
+      'Bu turun sonunda partnerinin seçeceği özel bir isteği karşılıklı rıza çerçevesinde yerine getir.',
+      'Şu ana kadar partnerine hiç söylemediğin en yoğun ve sınır tanımayan fantezini tüm açıklığıyla itiraf et.',
+      'Bu gece ikimiz baş başa kaldığımızda kesinlikle yaşamak istediğin en cesur an hangisi?',
+      'Partnerinin sana yaptığı veya yapmasını hayal ettiğin hangi hareket seni tamamen kendinden geçirir?',
+      'İlişkinizde tutkunun zirveye çıktığı anlarda aklından geçen en gizli düşünce nedir?',
+      'Partnerinin hangi dokunuşu veya sözü karşısında tüm kontrolünü kaybediyorsun?',
+      'Bu gece için partnerine vereceğin en cesur söz ve ondan beklediğin en yoğun karşılık nedir?'
+    ]
+  }
+];
+
+const allDecks = [...mainDecks, ...derinLevels];
+
+let state = {
+  player: 0,
+  category: 0,
+  derinLevel: 0,
+  derinMenuOpen: false,
+  scores: [0, 0],
+  passes: [3, 3],
+  indices: allDecks.map(() => 0),
+  completed: 0,
+  opened: false,
+  used: allDecks.map(() => []),
+  spotifyUrl: 'https://open.spotify.com/track/131SfRMv57LKf8xtaSt39k',
+  selectedTrackId: '131SfRMv57LKf8xtaSt39k'
+};
+
+function save() {
+  try {
+    localStorage.setItem('yasakliKartlar_uvu_v1', JSON.stringify(state));
+  } catch (e) {}
+}
+
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('yasakliKartlar_uvu_v1'));
+    if (raw && Array.isArray(raw.scores)) {
+      state = { ...state, ...raw };
+    }
+    if (!Array.isArray(state.used) || state.used.length !== allDecks.length) {
+      state.used = allDecks.map(() => []);
+    }
+    if (!Array.isArray(state.indices) || state.indices.length !== allDecks.length) {
+      state.indices = allDecks.map(() => 0);
+    }
+    if (state.category < 0 || state.category >= allDecks.length) {
+      state.category = 0;
+    }
+    if (state.derinLevel < 0 || state.derinLevel >= derinLevels.length) {
+      state.derinLevel = 0;
+    }
+  } catch (e) {}
+}
+
+function isDerinSelected() {
+  return state.category >= mainDecks.length;
+}
+
+function renderCats() {
+  const mainHtml = mainDecks.map((d, i) => `
+    <button class="cat ${i === state.category ? 'active' : ''}" onclick="setCategory(${i})">
+      <div class="cat-top">
+        <span class="icon-wrap">${d.icon}</span>
+        <span class="celestial">${d.ornament}</span>
+      </div>
+      <b>${d.name}</b>
+      <small>${d.cards.length} kart</small>
+    </button>
+  `).join('');
+
+  const activeDerin = derinLevels[state.derinLevel];
+  const derinActive = isDerinSelected();
+  const derinHtml = `
+    <button class="cat derin-cat ${derinActive ? 'active' : ''}" onclick="toggleDerinCategory()" aria-expanded="${state.derinMenuOpen}">
+      <div class="derin-left">
+        <span class="icon-wrap">${ICONS.crescentStar}</span>
+        <div>
+          <b>Derin</b>
+          <small>${derinActive ? activeDerin.name + ' · 25 kart' : '4 yoğunluk seviyesi · 100 kart'}</small>
+        </div>
+      </div>
+      <span class="derin-badge">%${activeDerin.intensity} ${state.derinMenuOpen ? '▴' : '▾'}</span>
+    </button>
+  `;
+
+  document.getElementById('categories').innerHTML = mainHtml + derinHtml;
+
+  const subEl = document.getElementById('derinSubmenu');
+  if (state.derinMenuOpen) {
+    subEl.classList.remove('hidden');
+    document.getElementById('derinActiveLabel').textContent = 'Yoğunluk: %' + activeDerin.intensity;
+    document.getElementById('derinLevels').innerHTML = derinLevels.map((lvl, idx) => {
+      const deckIdx = mainDecks.length + idx;
+      const isSelected = state.category === deckIdx;
+      return `
+        <button type="button" class="lvl-btn ${isSelected ? 'active' : ''}" onclick="selectDerinLevel(${idx})">
+          <div class="lvl-top">
+            <span class="lvl-name">${idx + 1}. ${lvl.name}</span>
+            <span class="lvl-pct">%${lvl.intensity}</span>
+          </div>
+          <div class="lvl-bar"><div class="lvl-fill" style="width:${lvl.intensity}%"></div></div>
+        </button>
+      `;
+    }).join('');
+  } else {
+    subEl.classList.add('hidden');
+  }
+}
+
+function render() {
+  renderCats();
+  const currentDeck = allDecks[state.category];
+  const usedCount = state.used[state.category].length;
+
+  document.getElementById('score0').textContent = state.scores[0];
+  document.getElementById('score1').textContent = state.scores[1];
+  document.getElementById('pass0').textContent = state.passes[0] + ' pas hakkı';
+  document.getElementById('pass1').textContent = state.passes[1] + ' pas hakkı';
+
+  document.getElementById('p0').classList.toggle('active', state.player === 0);
+  document.getElementById('p1').classList.toggle('active', state.player === 1);
+  document.getElementById('scoreBox0').classList.toggle('active-turn', state.player === 0);
+  document.getElementById('scoreBox1').classList.toggle('active-turn', state.player === 1);
+
+  document.getElementById('progress').textContent = 'Tamamlanan kart: ' + state.completed;
+
+  if (isDerinSelected()) {
+    const lvl = derinLevels[state.derinLevel];
+    document.getElementById('deckProgress').textContent = `Derin · %${lvl.intensity} (${usedCount}/${currentDeck.cards.length})`;
+    document.getElementById('cardTag').textContent = `DERİN • ${lvl.name.toLocaleUpperCase('tr-TR')} (%${lvl.intensity})`;
+  } else {
+    document.getElementById('deckProgress').textContent = `Kategori ${state.category + 1} / ${mainDecks.length + 1} (${usedCount}/${currentDeck.cards.length})`;
+    document.getElementById('cardTag').textContent = currentDeck.name.toLocaleUpperCase('tr-TR');
+  }
+
+  document.getElementById('lock').textContent = state.opened ? '💋' : '🔒';
+  document.getElementById('question').textContent = state.opened
+    ? currentDeck.cards[state.indices[state.category]]
+    : 'Bir kart aç ve birbirinizin gizli dünyasını keşfedin.';
+  document.getElementById('hint').textContent = state.opened
+    ? 'Sıradaki oyuncuya geçmeden önce cevabınızı veya görevi paylaşın.'
+    : currentDeck.desc;
+
+  document.getElementById('reveal').classList.toggle('hidden', state.opened);
+  document.getElementById('done').classList.toggle('hidden', !state.opened);
+  document.getElementById('pass').classList.toggle('hidden', !state.opened);
+  document.getElementById('pass').disabled = state.passes[state.player] <= 0;
+
+  const spBtn = document.getElementById('spotifyOpenBtn');
+  if (spBtn && state.spotifyUrl) spBtn.href = state.spotifyUrl;
+
+  save();
+}
+
+function animateCard() {
+  const c = document.getElementById('playingCard');
+  c.classList.remove('flip');
+  void c.offsetWidth;
+  c.classList.add('flip');
+}
+
+function toast(t) {
+  const e = document.getElementById('toast');
+  e.textContent = t;
+  e.style.display = 'block';
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => { e.style.display = 'none'; }, 2100);
+}
+
+function setPlayer(p) {
+  state.player = p;
+  render();
+}
+
+function setCategory(c) {
+  state.category = c;
+  state.derinMenuOpen = false;
+  state.opened = false;
+  render();
+  animateCard();
+}
+
+function toggleDerinCategory() {
+  if (!isDerinSelected()) {
+    state.category = mainDecks.length + state.derinLevel;
+    state.derinMenuOpen = true;
+    state.opened = false;
+    render();
+    animateCard();
+  } else {
+    state.derinMenuOpen = !state.derinMenuOpen;
+    render();
+  }
+}
+
+function selectDerinLevel(lvlIdx) {
+  state.derinLevel = lvlIdx;
+  state.category = mainDecks.length + lvlIdx;
+  state.opened = false;
+  state.derinMenuOpen = false;
+  render();
+  animateCard();
+  toast(`Derin: ${derinLevels[lvlIdx].name} (%${derinLevels[lvlIdx].intensity}) seçildi.`);
+}
+
+function revealCard() {
+  const d = allDecks[state.category];
+  let used = state.used[state.category];
+  if (used.length >= d.cards.length) {
+    state.used[state.category] = [];
+    used = state.used[state.category];
+    toast('Destenin tamamı görüldü, kartlar yeniden karıştırıldı.');
+  }
+  const available = d.cards.map((_, i) => i).filter(i => !used.includes(i));
+  const idx = available[Math.floor(Math.random() * available.length)];
+  state.indices[state.category] = idx;
+  state.used[state.category].push(idx);
+  state.opened = true;
+  render();
+  animateCard();
+}
+
+function next() {
+  state.player = 1 - state.player;
+  state.opened = false;
+  render();
+  animateCard();
+}
+
+function completeCard() {
+  state.scores[state.player]++;
+  state.completed++;
+  next();
+  toast('Puan eklendi! Sıra diğer oyuncuda.');
+}
+
+function passCard() {
+  if (state.passes[state.player] <= 0) return;
+  state.passes[state.player]--;
+  state.completed++;
+  next();
+  toast('Kart geçildi. Sıra diğer oyuncuda.');
+}
+
+function resetGame() {
+  if (!confirm('Puanlar ve oyun ilerlemesi sıfırlansın mı?')) return;
+  const savedSpotify = state.spotifyUrl;
+  const savedTrack = state.selectedTrackId;
+  state = {
+    player: 0,
+    category: 0,
+    derinLevel: 0,
+    derinMenuOpen: false,
+    scores: [0, 0],
+    passes: [3, 3],
+    indices: allDecks.map(() => 0),
+    completed: 0,
+    opened: false,
+    used: allDecks.map(() => []),
+    spotifyUrl: savedSpotify,
+    selectedTrackId: savedTrack
+  };
+  render();
+  toast('Oyun sıfırlandı.');
+}
+
+function toggleUvuList() {
+  const panel = document.getElementById('uvuPanel');
+  panel.classList.toggle('hidden');
+  if (!panel.classList.contains('hidden')) {
+    renderUvuTracks(UVU_TRACKS);
+  }
+}
+
+function renderUvuTracks(list) {
+  const container = document.getElementById('uvuList');
+  container.innerHTML = list.map(t => `
+    <button type="button" class="uvu-item ${t.id === state.selectedTrackId ? 'playing' : ''}" onclick="selectUvuTrack('${t.id}', '${t.name.replace(/'/g, "\'")}', '${t.artist.replace(/'/g, "\'")}')">
+      <div class="uvu-track-meta">
+        <span class="uvu-track-name">${t.name}</span>
+        <span class="uvu-track-artist">${t.artist}</span>
+      </div>
+      <span class="uvu-play-pill">${t.id === state.selectedTrackId ? '▶ Seçili' : '♪ Dinle'}</span>
+    </button>
+  `).join('');
+}
+
+function filterUvuTracks() {
+  const q = document.getElementById('uvuSearch').value.toLowerCase().trim();
+  if (!q) {
+    renderUvuTracks(UVU_TRACKS);
+    return;
+  }
+  const filtered = UVU_TRACKS.filter(t =>
+    t.name.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q)
+  );
+  renderUvuTracks(filtered);
+}
+
+function selectUvuTrack(id, name, artist) {
+  state.selectedTrackId = id;
+  state.spotifyUrl = `https://open.spotify.com/track/${id}`;
+  save();
+  render();
+  renderUvuTracks(UVU_TRACKS.filter(t => {
+    const q = (document.getElementById('uvuSearch').value || '').toLowerCase().trim();
+    return !q || t.name.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q);
+  }));
+  const wrap = document.getElementById('spotifyEmbedWrap');
+  wrap.classList.remove('hidden');
+  wrap.innerHTML = `<iframe style="border-radius:12px;display:block" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0" width="100%" height="80" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+  toast(`Seçildi: ${name} — ${artist}`);
+}
+
+function playRandomUvuTrack() {
+  const t = UVU_TRACKS[Math.floor(Math.random() * UVU_TRACKS.length)];
+  selectUvuTrack(t.id, t.name, t.artist);
+}
+
+function toggleSpotifyDrawer() {
+  const drawer = document.getElementById('spotifyDrawer');
+  const inp = document.getElementById('spotifyUrlInput');
+  drawer.classList.toggle('hidden');
+  if (!drawer.classList.contains('hidden')) {
+    inp.value = state.spotifyUrl || '';
+  }
+}
+
+function saveSpotifyPlaylist() {
+  const val = document.getElementById('spotifyUrlInput').value.trim();
+  if (!val) {
+    state.spotifyUrl = 'https://open.spotify.com/track/' + (state.selectedTrackId || '131SfRMv57LKf8xtaSt39k');
+    save();
+    render();
+    toggleSpotifyDrawer();
+    toast('Uvu listesi bağlantısına dönüldü.');
+    return;
+  }
+  if (!val.startsWith('https://open.spotify.com/') && !val.startsWith('spotify:')) {
+    toast('Geçerli bir Spotify bağlantısı girin.');
+    return;
+  }
+  state.spotifyUrl = val;
+  save();
+  render();
+  toggleSpotifyDrawer();
+  toast('Spotify bağlantısı kaydedildi.');
+}
+
+let audioCtx = null, master = null, musicTimer = null, musicOn = false, step = 0;
+function playSensualNote(freq, duration = 3.4, type = 'sine', peak = 0.11) {
+  if (!audioCtx || !master) return;
+  const osc = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  filter.type = 'lowpass';
+  filter.frequency.value = 420;
+  gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(peak, audioCtx.currentTime + 0.55);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(master);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration + 0.08);
+}
+
+const sensualChords = [
+  [146.83, 220.00, 261.63, 329.63],
+  [130.81, 196.00, 246.94, 293.66],
+  [116.54, 174.61, 220.00, 261.63],
+  [110.00, 164.81, 207.65, 246.94]
+];
+
+async function toggleMusic() {
+  const btn = document.getElementById('musicToggle');
+  if (musicOn) {
+    musicOn = false;
+    clearInterval(musicTimer);
+    if (master) master.gain.setTargetAtTime(0, audioCtx.currentTime, 0.25);
+    btn.textContent = '♫ Gece Ambiyansı';
+    return;
+  }
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) {
+      toast('Bu tarayıcı ses desteği sunmuyor.');
+      return;
+    }
+    audioCtx = audioCtx || new AC();
+    await audioCtx.resume();
+    master = master || audioCtx.createGain();
+    master.gain.value = Number(document.getElementById('volume').value) / 100 * 0.26;
+    master.connect(audioCtx.destination);
+    musicOn = true;
+    btn.textContent = '♫ Ambiyansı Durdur';
+    const play = () => {
+      const chord = sensualChords[step % sensualChords.length];
+      playSensualNote(chord[0] / 2, 4.4, 'sine', 0.16);
+      playSensualNote(chord[1], 3.8, 'triangle', 0.06);
+      playSensualNote(chord[2], 3.8, 'sine', 0.08);
+      setTimeout(() => {
+        if (musicOn) playSensualNote(chord[3], 3.2, 'sine', 0.07);
+      }, 950);
+      step++;
+    };
+    play();
+    musicTimer = setInterval(play, 2600);
+  } catch (e) {
+    toast('Müzik başlatılamadı; tekrar deneyin.');
+  }
+}
+
+document.getElementById('volume').addEventListener('input', e => {
+  if (master && audioCtx) master.gain.setTargetAtTime(Number(e.target.value) / 100 * 0.26, audioCtx.currentTime, 0.08);
+});
+
+function floatingHeart() {
+  const h = document.createElement('span');
+  h.className = 'heart';
+  const glyphs = ['♥', '♡', '✦', '☾', '💋'];
+  h.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.fontSize = (11 + Math.random() * 15) + 'px';
+  h.style.animationDuration = (9 + Math.random() * 7) + 's';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 16500);
+}
+setInterval(floatingHeart, 1650);
+
+load();
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
