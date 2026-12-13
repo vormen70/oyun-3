@@ -558,6 +558,97 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   42%{transform:scale(1.09)}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.music-mode-bar{
+  margin-top:9px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.mode-chip{
+  background:rgba(255,255,255,0.04);
+  border:1px solid #4d1429;
+  color:#e4c4d1;
+  border-radius:99px;
+  padding:5px 10px;
+  font-size:10.5px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  transition:all .16s;
+}
+.mode-chip.active{
+  background:linear-gradient(135deg,#781538,#42091d);
+  border-color:var(--rose);
+  color:#fff;
+  box-shadow:0 0 14px rgba(184,29,78,0.28);
+}
+.uvu-cats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  margin-bottom:8px;
+}
+.uvu-cat-btn{
+  background:#14040a;
+  border:1px solid #471226;
+  border-radius:10px;
+  padding:7px 9px;
+  color:#f4dce6;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  font-size:11px;
+  font-weight:700;
+  transition:all .16s;
+}
+.uvu-cat-btn small{
+  font-size:10px;
+  color:var(--gold);
+  opacity:.9;
+  font-weight:800;
+}
+.uvu-cat-btn.active{
+  background:linear-gradient(135deg,#59102b,#290613);
+  border-color:var(--rose);
+  box-shadow:0 0 14px rgba(242,92,138,0.2);
+}
+.now-playing-bar{
+  margin-top:8px;
+  background:rgba(22,5,12,0.92);
+  border:1px solid #59162e;
+  border-radius:12px;
+  padding:8px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.np-meta{min-width:0;flex:1}
+.np-title{font-size:11.5px;font-weight:800;color:#ffe6f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.np-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.np-controls{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.np-btn{
+  background:#3b091c;
+  border:1px solid #7d1b3d;
+  color:#ffeaf2;
+  border-radius:8px;
+  padding:5px 8px;
+  font-size:11px;
+  font-weight:800;
+  transition:all .15s;
+}
+.np-btn:active{transform:scale(.95)}
+.np-btn.primary{
+  background:linear-gradient(135deg,#9e1845,#590b25);
+  border-color:var(--rose);
+}
+
 </style>
 </head>
 <body>
@@ -582,17 +673,36 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     </div>
 
     <div class="spotify-bar">
-      <div class="spotify-info"><span class="spotify-dot"></span><span>Uvu • Spotify Listem (102 şarkı)</span></div>
+      <div class="spotify-info"><span class="spotify-dot"></span><span id="uvuHeaderInfo">Uvu • Spotify Listem (102 şarkı)</span></div>
       <div class="spotify-actions">
-        <button type="button" class="sp-btn list-toggle" onclick="toggleUvuList()">♪ Parçalar</button>
+        <button type="button" class="sp-btn list-toggle" onclick="toggleUvuList()">♪ Kategoriler</button>
         <a id="spotifyOpenBtn" class="sp-btn" href="https://open.spotify.com/track/131SfRMv57LKf8xtaSt39k" target="_blank" rel="noopener noreferrer">↗ Spotify</a>
         <button type="button" class="sp-btn cfg" onclick="toggleSpotifyDrawer()">Bağlantı</button>
       </div>
     </div>
 
+    <div class="music-mode-bar">
+      <button type="button" id="shuffleToggleBtn" class="mode-chip active" onclick="toggleShuffleMode()">🔀 Random: Açık</button>
+      <button type="button" id="autoNextToggleBtn" class="mode-chip active" onclick="toggleAutoNextMode()">🔁 Devamlı Çalma: Açık</button>
+      <button type="button" class="mode-chip" onclick="prevTrack()">⏮ Önceki</button>
+      <button type="button" class="mode-chip" onclick="nextTrack()">⏭ Şarkıyı Değiştir</button>
+    </div>
+
+    <div id="nowPlayingBar" class="now-playing-bar">
+      <div class="np-meta">
+        <span class="np-title" id="npTitle">Who Do You Want</span>
+        <span class="np-sub" id="npSub">Ex Habit · Hazır</span>
+      </div>
+      <div class="np-controls">
+        <button type="button" class="np-btn" onclick="prevTrack()" title="Önceki şarkı">⏮</button>
+        <button type="button" class="np-btn primary" onclick="nextTrack()" title="Şarkıyı değiştir">⏭ Değiştir</button>
+      </div>
+    </div>
+
     <div id="uvuPanel" class="uvu-panel hidden">
+      <div id="uvuCats" class="uvu-cats"></div>
       <div class="uvu-head">
-        <input id="uvuSearch" class="uvu-search" type="search" placeholder="Uvu listesinde şarkı veya sanatçı ara..." oninput="filterUvuTracks()">
+        <input id="uvuSearch" class="uvu-search" type="search" placeholder="Seçili kategoride şarkı veya sanatçı ara..." oninput="filterUvuTracks()">
         <button type="button" class="uvu-shuffle" onclick="playRandomUvuTrack()">🎲 Rastgele</button>
       </div>
       <div id="uvuList" class="uvu-list"></div>
@@ -1284,21 +1394,166 @@ function resetGame() {
   toast('Oyun sıfırlandı.');
 }
 
+const UVU_CATEGORIES = [
+  { id: 'all', name: 'Tümü', icon: '✦' },
+  { id: 'Dark & Velvet', name: 'Dark & Velvet', icon: '🌹' },
+  { id: 'Tutku & Romantik', name: 'Tutku & Romantik', icon: '♥' },
+  { id: 'Gece & Akustik', name: 'Gece & Akustik', icon: '☾' },
+  { id: 'Loş & Ritmik', name: 'Loş & Ritmik', icon: '♪' }
+];
+
+function getTrackMood(t) {
+  const txt = (t.name + ' ' + t.artist).toLowerCase();
+  if (['acoustic', 'akustik', 'stripped', 'canlı', 'piano', 'solo', 'slowed', 'reverb'].some(k => txt.includes(k))) {
+    return 'Gece & Akustik';
+  }
+  if (['love', 'aşık', 'yours', 'kiss', 'heart', 'sweet', 'angel', 'dream', 'heaven', 'faith'].some(k => txt.includes(k))) {
+    return 'Tutku & Romantik';
+  }
+  if (['dark', 'devil', 'hell', 'poison', 'toxic', 'ghost', 'kill', 'blood', 'sin', 'shadow', 'monster', 'bad', 'fuck', 'abuse', 'manipulate', 'fumes', 'vanish', 'sunderworld', 'two feet', 'rosenfeld', 'ex habit', 'dennis lloyd'].some(k => txt.includes(k))) {
+    return 'Dark & Velvet';
+  }
+  return 'Loş & Ritmik';
+}
+
+const TAGGED_TRACKS = UVU_TRACKS.map((t, i) => ({ ...t, idx: i, mood: getTrackMood(t) }));
+
+let musicCat = 'all';
+let shuffleEnabled = true;
+let autoContinueEnabled = true;
+let playHistory = [];
+let autoAdvanceTimer = null;
+
+function getFilteredPool() {
+  const q = (document.getElementById('uvuSearch')?.value || '').toLowerCase().trim();
+  return TAGGED_TRACKS.filter(t => {
+    const catOk = musicCat === 'all' || t.mood === musicCat;
+    const qOk = !q || t.name.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+}
+
+function renderUvuCategories() {
+  const wrap = document.getElementById('uvuCats');
+  if (!wrap) return;
+  wrap.innerHTML = UVU_CATEGORIES.map(c => {
+    const count = c.id === 'all' ? TAGGED_TRACKS.length : TAGGED_TRACKS.filter(t => t.mood === c.id).length;
+    const active = musicCat === c.id;
+    return `
+      <button type="button" class="uvu-cat-btn ${active ? 'active' : ''}" onclick="selectMusicCategory('${c.id.replace(/'/g, "\'")}')">
+        <span>${c.icon} ${c.name}</span>
+        <small>${count}</small>
+      </button>
+    `;
+  }).join('');
+}
+
+function selectMusicCategory(catId) {
+  musicCat = catId;
+  renderUvuCategories();
+  const pool = getFilteredPool();
+  renderUvuTracks(pool);
+  const label = UVU_CATEGORIES.find(c => c.id === catId)?.name || 'Tümü';
+  document.getElementById('uvuHeaderInfo').textContent = `Uvu • ${label} (${pool.length} şarkı)`;
+  if (pool.length > 0) {
+    const nextT = shuffleEnabled ? pool[Math.floor(Math.random() * pool.length)] : pool[0];
+    selectUvuTrack(nextT.id, nextT.name, nextT.artist, { silentToast: false, fromAuto: false });
+  }
+}
+
+function toggleShuffleMode() {
+  shuffleEnabled = !shuffleEnabled;
+  const btn = document.getElementById('shuffleToggleBtn');
+  btn.classList.toggle('active', shuffleEnabled);
+  btn.textContent = shuffleEnabled ? '🔀 Random: Açık' : '➡️ Random: Kapalı';
+  toast(shuffleEnabled ? 'Random çalma açıldı.' : 'Sıralı çalma açıldı.');
+}
+
+function toggleAutoNextMode() {
+  autoContinueEnabled = !autoContinueEnabled;
+  const btn = document.getElementById('autoNextToggleBtn');
+  btn.classList.toggle('active', autoContinueEnabled);
+  btn.textContent = autoContinueEnabled ? '🔁 Devamlı Çalma: Açık' : '⏸ Devamlı Çalma: Kapalı';
+  scheduleAutoAdvance();
+  toast(autoContinueEnabled ? 'Devamlı şarkı geçişi açıldı.' : 'Devamlı şarkı geçişi duraklatıldı.');
+}
+
+function scheduleAutoAdvance() {
+  clearTimeout(autoAdvanceTimer);
+  if (!autoContinueEnabled) return;
+  // Spotify embed plays ~30s previews; auto-advance smoothly to keep continuous playback going
+  autoAdvanceTimer = setTimeout(() => {
+    if (autoContinueEnabled) {
+      nextTrack(true);
+    }
+  }, 31000);
+}
+
+function updateNowPlayingUI(track) {
+  if (!track) return;
+  const mood = getTrackMood(track);
+  document.getElementById('npTitle').textContent = track.name;
+  document.getElementById('npSub').textContent = `${track.artist} · ${mood} · ${shuffleEnabled ? 'Random' : 'Sıralı'}${autoContinueEnabled ? ' · Devamlı' : ''}`;
+}
+
+function pickNextTrackFromPool(pool, direction = 1) {
+  if (!pool || pool.length === 0) return TAGGED_TRACKS[0];
+  const curIdx = pool.findIndex(t => t.id === state.selectedTrackId);
+  if (shuffleEnabled) {
+    if (pool.length === 1) return pool[0];
+    let candidate;
+    let guard = 0;
+    do {
+      candidate = pool[Math.floor(Math.random() * pool.length)];
+      guard++;
+    } while (candidate.id === state.selectedTrackId && guard < 15);
+    return candidate;
+  }
+  if (curIdx === -1) return pool[0];
+  return pool[(curIdx + direction + pool.length) % pool.length];
+}
+
+function nextTrack(isAuto = false) {
+  const pool = getFilteredPool();
+  const targetPool = pool.length > 0 ? pool : TAGGED_TRACKS;
+  const currentTrack = TAGGED_TRACKS.find(t => t.id === state.selectedTrackId);
+  if (currentTrack) playHistory.push(currentTrack);
+  const nxt = pickNextTrackFromPool(targetPool, 1);
+  selectUvuTrack(nxt.id, nxt.name, nxt.artist, { silentToast: isAuto, fromAuto: isAuto });
+}
+
+function prevTrack() {
+  if (playHistory.length > 0) {
+    const prevT = playHistory.pop();
+    selectUvuTrack(prevT.id, prevT.name, prevT.artist, { silentToast: false, fromAuto: false });
+    return;
+  }
+  const pool = getFilteredPool();
+  const targetPool = pool.length > 0 ? pool : TAGGED_TRACKS;
+  const prevT = pickNextTrackFromPool(targetPool, -1);
+  selectUvuTrack(prevT.id, prevT.name, prevT.artist, { silentToast: false, fromAuto: false });
+}
+
 function toggleUvuList() {
   const panel = document.getElementById('uvuPanel');
   panel.classList.toggle('hidden');
   if (!panel.classList.contains('hidden')) {
-    renderUvuTracks(UVU_TRACKS);
+    renderUvuCategories();
+    renderUvuTracks(getFilteredPool());
   }
 }
 
 function renderUvuTracks(list) {
   const container = document.getElementById('uvuList');
+  if (!list.length) {
+    container.innerHTML = '<div class="sub" style="padding:10px;text-align:center">Bu filtrede şarkı bulunamadı.</div>';
+    return;
+  }
   container.innerHTML = list.map(t => `
     <button type="button" class="uvu-item ${t.id === state.selectedTrackId ? 'playing' : ''}" onclick="selectUvuTrack('${t.id}', '${t.name.replace(/'/g, "\'")}', '${t.artist.replace(/'/g, "\'")}')">
       <div class="uvu-track-meta">
         <span class="uvu-track-name">${t.name}</span>
-        <span class="uvu-track-artist">${t.artist}</span>
+        <span class="uvu-track-artist">${t.artist} · <span style="color:var(--gold)">${t.mood || getTrackMood(t)}</span></span>
       </div>
       <span class="uvu-play-pill">${t.id === state.selectedTrackId ? '▶ Seçili' : '♪ Dinle'}</span>
     </button>
@@ -1306,34 +1561,37 @@ function renderUvuTracks(list) {
 }
 
 function filterUvuTracks() {
-  const q = document.getElementById('uvuSearch').value.toLowerCase().trim();
-  if (!q) {
-    renderUvuTracks(UVU_TRACKS);
-    return;
-  }
-  const filtered = UVU_TRACKS.filter(t =>
-    t.name.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q)
-  );
-  renderUvuTracks(filtered);
+  renderUvuTracks(getFilteredPool());
 }
 
-function selectUvuTrack(id, name, artist) {
+function selectUvuTrack(id, name, artist, opts = {}) {
+  const { silentToast = false } = opts;
   state.selectedTrackId = id;
   state.spotifyUrl = `https://open.spotify.com/track/${id}`;
   save();
   render();
-  renderUvuTracks(UVU_TRACKS.filter(t => {
-    const q = (document.getElementById('uvuSearch').value || '').toLowerCase().trim();
-    return !q || t.name.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q);
-  }));
+  renderUvuCategories();
+  renderUvuTracks(getFilteredPool());
+  updateNowPlayingUI({ id, name, artist });
+
+  const panel = document.getElementById('uvuPanel');
+  if (panel && panel.classList.contains('hidden')) {
+    panel.classList.remove('hidden');
+  }
+
   const wrap = document.getElementById('spotifyEmbedWrap');
   wrap.classList.remove('hidden');
-  wrap.innerHTML = `<iframe style="border-radius:12px;display:block" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0" width="100%" height="80" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
-  toast(`Seçildi: ${name} — ${artist}`);
+  wrap.innerHTML = `<iframe style="border-radius:12px;display:block" src="https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0&autoplay=1" width="100%" height="80" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="eager"></iframe>`;
+  scheduleAutoAdvance();
+  if (!silentToast) {
+    toast(`Çalıyor: ${name} — ${artist}`);
+  }
 }
 
 function playRandomUvuTrack() {
-  const t = UVU_TRACKS[Math.floor(Math.random() * UVU_TRACKS.length)];
+  const pool = getFilteredPool();
+  const targetPool = pool.length > 0 ? pool : TAGGED_TRACKS;
+  const t = targetPool[Math.floor(Math.random() * targetPool.length)];
   selectUvuTrack(t.id, t.name, t.artist);
 }
 
@@ -1452,6 +1710,8 @@ setInterval(floatingHeart, 1650);
 
 load();
 render();
+updateNowPlayingUI(TAGGED_TRACKS.find(t => t.id === state.selectedTrackId) || TAGGED_TRACKS[0]);
+scheduleAutoAdvance();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }

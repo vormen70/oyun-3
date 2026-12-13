@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yasakli-kartlar-uvu-v1';
+const CACHE_NAME = 'yasakli-kartlar-uvu-v4';
 const ASSETS = [
   './',
   './index.html',
