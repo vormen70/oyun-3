@@ -912,8 +912,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
   <div class="music-box">
     <div class="music">
-      <button id="musicToggle" type="button" onclick="toggleMusic()">♫ Gece Ambiyansı</button>
-      <label style="font-size:11px;color:#d6b2c1;line-height:1.35">Kesintisiz arka plan &amp; Uvu çalma listesi</label>
+      <button id="musicToggle" type="button" onclick="toggleMusic()">♫ Ambiyans Sesi</button>
+      <label style="font-size:11px;color:#d6b2c1;line-height:1.35">Spotify Uvu şarkısı + isteğe bağlı ambiyans sesi</label>
     </div>
 
     <div id="studioPlayer" class="studio-player is-playing">
@@ -940,6 +940,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
         </div>
         <span class="vol-val" id="volLabel">45%</span>
       </div>
+
+      <div id="liveSpotifyWrap" class="spotify-embed-wrap" style="margin-top:9px"></div>
     </div>
 
     <div class="spotify-bar">
@@ -958,7 +960,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
         <button type="button" class="uvu-shuffle" onclick="playRandomUvuTrack()">🎲 Rastgele</button>
       </div>
       <div id="uvuList" class="uvu-list"></div>
-      <div id="spotifyEmbedWrap" class="spotify-embed-wrap hidden"></div>
+      
     </div>
 
     <div id="spotifyDrawer" class="spotify-drawer hidden">
@@ -1756,13 +1758,13 @@ function stopAllPlayback() {
   if (master && audioCtx) {
     master.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
   }
-  const wrap = document.getElementById('spotifyEmbedWrap');
+  const wrap = document.getElementById('liveSpotifyWrap');
   if (wrap) {
     wrap.innerHTML = '';
     wrap.classList.add('hidden');
   }
   const btn = document.getElementById('musicToggle');
-  if (btn) btn.textContent = '▶ Çalmaya Devam Et';
+  if (btn) btn.textContent = '▶ Spotify & Ambiyans Başlat';
   document.getElementById('studioPlayer')?.classList.remove('is-playing');
   updateNowPlayingUI(TAGGED_TRACKS.find(t => t.id === state.selectedTrackId) || TAGGED_TRACKS[0]);
 }
@@ -1860,10 +1862,9 @@ function pickNextTrackFromPool(pool, direction = 1) {
 }
 
 function mountAutoplayEmbed(id) {
-  const wrap = document.getElementById('spotifyEmbedWrap');
+  const wrap = document.getElementById('liveSpotifyWrap');
   if (!wrap) return;
   wrap.classList.remove('hidden');
-  // Re-create iframe cleanly with autoplay=1 so switching tracks starts playback without extra play tap
   wrap.innerHTML = '';
   const iframe = document.createElement('iframe');
   iframe.style.borderRadius = '12px';
@@ -1942,7 +1943,7 @@ function selectUvuTrack(id, name, artist, opts = {}) {
   updateNowPlayingUI({ id, name, artist });
 
   mountAutoplayEmbed(id);
-  ensureContinuousSynthPlaying(true);
+  if (musicOn && !playbackStoppedByUser) ensureContinuousSynthPlaying(false);
   scheduleAutoAdvance();
 
   if (!silentToast) {
@@ -2048,14 +2049,10 @@ setInterval(floatingHeart, 1650);
 load();
 render();
 updateVolumeLabel();
-updateNowPlayingUI(TAGGED_TRACKS.find(t => t.id === state.selectedTrackId) || TAGGED_TRACKS[0]);
+const initialTrack = TAGGED_TRACKS.find(t => t.id === state.selectedTrackId) || TAGGED_TRACKS[0];
+updateNowPlayingUI(initialTrack);
+mountAutoplayEmbed(initialTrack.id);
 scheduleAutoAdvance();
-document.addEventListener('pointerdown', function onceStart() {
-  document.removeEventListener('pointerdown', onceStart);
-  if (!playbackStoppedByUser) {
-    ensureContinuousSynthPlaying(false);
-  }
-}, { passive: true });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
