@@ -2,8 +2,7 @@
 
 Mobil uyumlu, iki kişilik **Dark Romance / Velvet Noir** çiftler kart oyunu ve kategorize edilmiş **Uvu** müzik çalar.
 
-## Özellikler
-- **Kategorili Müzik Dizaynı:** *Tümü*, *Dark & Velvet*, *Tutku & Romantik*, *Gece & Akustik* ve *Loş & Ritmik* kategorileri.
-- **Random Çalma:** Aktif kategori ve arama filtresi içinde farklı parçaya geçiş.
-- **Şarkıyı Değiştir (`⏭ Değiştir` / `⏮ Önceki`):** Tek dokunuşla şarkı değiştirme ve geçmişe dönme.
-- **Devamlı Çalma (`🔁 Devamlı Çalma`):** Parça önizleme süresi tamamlandığında otomatik sonraki parçaya geçiş.
+## v5 Güncellemeleri
+- **Kesintisiz Çalma & Anında Geçiş:** Şarkı değiştirildiğinde otomatik çalma tetiklenir; arka plan ambiyansı kesintisiz sürer ve kullanıcı istediği an tek dokunuşla durdurabilir.
+- **Sade ve Doğal Oynatıcı + Ses Kontrolü:** Yapay duran çoklu kutular yerine sade çalar çubuğu, sessize alma (`🔇/🔊`) ve yüzdelik ses kaydırıcısı eklendi.
+- **Uygulama Animasyonları:** Kart açma, puan artışı, kategori geçişleri ve dalga göstergesi için akıcı animasyonlar eklendi.
